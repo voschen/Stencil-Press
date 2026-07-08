@@ -1,0 +1,110 @@
+[
+  {
+    "page_index": 0,
+    "headers": [
+      {
+        "type": "body",
+        "preview": "ZADACI   IZ   KLASI ˇ CNE   MEHANIKE   II"
+      }
+    ],
+    "body": [
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "9. 6. 2022."
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "Zadatak 1"
+      },
+      {
+        "type": "flow",
+        "preview": "A mechanical system with one degree of freedom is described by the Hamiltonian"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "H = p 2"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "2 −1 2q 2  ."
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "Koriste´ci Poissonove zagrade, pokaˇzite da je veliˇcina D = pq/2 −Ht konstanta gibanja (25 bodova)."
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "Zadatak 2"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "Koriste´ci Poissonove zagrade, pokaˇzite da su veliˇcine"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "T kl  = 1"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "mp k p l  + mω 2 q k q l ,"
+      },
+      {
+        "type": "flow",
+        "preview": "constants of motion in the problem of an isotropic three-dimensional harmonic oscillator (25 points)."
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "Zadatak 3"
+      },
+      {
+        "type": "flow",
+        "preview": "How does the amplitude of a particle of mass m moving in the potential change"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": " "
+      },
+      {
+        "type": "flow",
+        "preview": "∞ x < 0 0 0 ≤x ≤a k 2(x\n−a)2 x > a"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "U(x) ="
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": ","
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": ""
+      },
+      {
+        "type": "flow",
+        "preview": "if the parameter k changes slowly in time (15 points)? Sketch the trajectory in phase space during"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "Zadatak 4"
+      },
+      {
+        "type": "flow",
+        "preview": "How does the amplitude of a particle of mass m moving on a bounded trajectory in the potential change"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "U(x) = − U 0 cosh 2  αx,"
+      },
+      {
+        "type": "flow",
+        "preview": "if the parameter α changes slowly in time (15 points)? Sketch the trajectory in phase space during"
+      },
+      {
+        "type": "fixed/fixed_lines",
+        "preview": "T. Nikˇsi´c"
+      }
+    ],
+    "footers": []
+  }
+]

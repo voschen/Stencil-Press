@@ -1,0 +1,11 @@
+arabic-reshaper
+colorama
+fastapi
+openai
+pdfplumber
+pydantic
+pymupdf
+python-bidi
+python-dotenv
+reportlab
+uvicorn
