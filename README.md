@@ -48,9 +48,14 @@ Create a local `.env` file. It is ignored by Git.
 ```env
 STENCIL_PRESS_OPENROUTER_KEY=your_key_here
 STENCIL_PRESS_MODEL=deepseek/deepseek-v4-flash
+STENCIL_PRESS_LOG_LEVEL=DEBUG
 ```
 
 `OPEN_ROUTER_API_KEY` is also supported as a fallback.
+
+Set `STENCIL_PRESS_LOG_LEVEL` to `DEBUG`, `INFO`, `WARNING`, or `ERROR`. Logs are
+printed to the terminal running the API; production platforms should collect that
+standard output rather than writing application logs to a local text file.
 
 ## Run
 
