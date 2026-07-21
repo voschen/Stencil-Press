@@ -73,7 +73,8 @@ frontend/index.html
 
 ### `POST /pdf/generate`
 
-Generate a new PDF from a selected document mode. Returns a PDF.
+Generate a new PDF from a selected document mode. Returns a PDF. `data` contains
+the document facts/content; `options` contains layout and formatting preferences.
 
 ```json
 {
@@ -116,18 +117,21 @@ Upload a base64 PDF and a brief. Returns a revised PDF.
 }
 ```
 
-### `POST /pdf/rebuild`
+### `POST /pdf-to-json`
 
-Round-trip a base64 PDF through extraction and rendering.
+Convert a base64 PDF to native PDF-blueprint JSON and rebuild it for visual
+comparison. Returns JSON containing `document_json`, `json_format`, and
+`rebuilt_pdf_base64` (for a frontend preview of the rebuilt PDF).
 
 ```json
 {
   "input_pdf": "base64_pdf_here",
-  "output_pdf": "test_results/rebuilt_document.pdf"
+  "output_pdf": "test_results/rebuilt_document.pdf",
+  "page_limit": 10
 }
 ```
 
-### `POST /pdf/from-json`
+### `POST /json-to-pdf`
 
 Render JSON into a PDF. Supported formats:
 

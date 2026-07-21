@@ -38,13 +38,6 @@ class GeneratePdfRequest(BaseModel):
     output_pdf: str = "test_results/generated_document.pdf"
 
 
-class PromptPdfRequest(BaseModel):
-    user_brief: str
-    output_pdf: str = "test_results/generated_document.pdf"
-    template_pdf: str | None = None
-    page_limit: int = 10
-
-
 class TemplatePdfRequest(BaseModel):
     user_brief: str
     output_pdf: str = "test_results/template_generated_document.pdf"

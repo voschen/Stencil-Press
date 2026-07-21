@@ -98,6 +98,21 @@ def rebuild_pdf(
     return output_pdf
 
 
+def rebuild_pdf_to_json(
+    input_pdf: str,
+    output_pdf: str = "test_results/rebuilt_document.pdf",
+    page_limit: int = 10,
+) -> tuple[str, list[dict[str, Any]]]:
+    """Rebuild a PDF and return its renderer-ready PDF blueprint."""
+    _ensure_output_parent(output_pdf)
+    document_json = rebuild_pdf_from_base64(
+        input_pdf,
+        output_pdf,
+        page_limit=page_limit,
+    )
+    return output_pdf, document_json
+
+
 def edit_pdf_from_prompt(
     input_pdf: str,
     user_brief: str,
@@ -132,24 +147,6 @@ def generate_pdf_from_template(
     _ensure_output_parent(output_pdf)
     template_b64 = _resolve_template_pdf_base64(template_pdf=template_pdf)
     return edit_pdf_from_prompt(template_b64, user_brief, output_pdf, page_limit)
-
-
-def generate_pdf_from_prompt(
-    user_brief: str,
-    output_pdf: str = "test_results/generated_document.pdf",
-    template_pdf: str | None = None,
-    page_limit: int = 10,
-) -> str:
-    if template_pdf:
-        return generate_pdf_from_template(
-            user_brief=user_brief,
-            output_pdf=output_pdf,
-            template_pdf=template_pdf,
-            page_limit=page_limit,
-        )
-
-    document_json = draft_block_tree(mode="general", prompt=user_brief)
-    return render_pdf_from_json(document_json, output_pdf, json_format="block_tree")
 
 
 def generate_pdf(

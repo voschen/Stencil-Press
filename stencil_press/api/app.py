@@ -1,25 +1,24 @@
 import logging
 import os
+from base64 import b64encode
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from stencil_press.api.schemas import (
     GeneratePdfRequest,
     JsonRenderRequest,
     PdfEditRequest,
     PdfRebuildRequest,
-    PromptPdfRequest,
     TemplatePdfRequest,
 )
 from stencil_press.blueprint_workflows import (
     edit_pdf_from_prompt,
     generate_pdf,
-    generate_pdf_from_prompt,
     generate_pdf_from_template,
-    rebuild_pdf,
+    rebuild_pdf_to_json,
     render_pdf_from_json,
 )
 
@@ -71,37 +70,35 @@ def internal_server_error(operation: str) -> HTTPException:
     )
 
 
-@app.post("/rebuild")
-def rebuild_document(req: PdfRebuildRequest):
+@app.post("/pdf-to-json")
+def convert_pdf_to_json(req: PdfRebuildRequest):
+    """Convert a PDF to native blueprint JSON and include a rebuilt PDF preview."""
     try:
-        path = rebuild_pdf(req.input_pdf, req.output_pdf, req.page_limit)
-        return pdf_response(path)
+        path, document_json = rebuild_pdf_to_json(
+            req.input_pdf,
+            req.output_pdf,
+            req.page_limit,
+        )
+        with open(path, "rb") as rebuilt_pdf:
+            rebuilt_pdf_base64 = b64encode(rebuilt_pdf.read()).decode("ascii")
+        return JSONResponse(
+            content={
+                "document_json": document_json,
+                "json_format": "pdf_blueprint",
+                "rebuilt_pdf_base64": rebuilt_pdf_base64,
+            },
+        )
     except Exception:
-        raise internal_server_error("PDF rebuild")
+        raise internal_server_error("PDF to JSON conversion")
 
 
-@app.post("/pdf/rebuild")
-def rebuild_pdf_document(req: PdfRebuildRequest):
-    return rebuild_document(req)
-
-
-@app.post("/render-structured")
-def render_structured_document(req: JsonRenderRequest):
-    return render_json_document(req)
-
-
-@app.post("/pdf/from-json")
-def render_json_document(req: JsonRenderRequest):
+@app.post("/json-to-pdf")
+def convert_json_to_pdf(req: JsonRenderRequest):
     try:
         path = render_pdf_from_json(req.document_json, req.output_pdf, req.json_format)
         return pdf_response(path)
     except Exception:
         raise internal_server_error("structured PDF render")
-
-
-@app.post("/revise")
-def revise_document(req: PdfEditRequest):
-    return edit_pdf_document(req)
 
 
 @app.post("/pdf/edit")
@@ -147,20 +144,6 @@ def generate_pdf_document(req: GeneratePdfRequest):
         raise internal_server_error("PDF generation")
 
 
-@app.post("/pdf/from-prompt")
-def generate_prompt_pdf_document(req: PromptPdfRequest):
-    try:
-        path = generate_pdf_from_prompt(
-            user_brief=req.user_brief,
-            output_pdf=req.output_pdf,
-            template_pdf=req.template_pdf,
-            page_limit=req.page_limit,
-        )
-        return pdf_response(path)
-    except Exception:
-        raise internal_server_error("prompt PDF generation")
-
-
 @app.get("/")
 def root():
     return {
@@ -169,7 +152,7 @@ def root():
             "/pdf/generate",
             "/pdf/from-template",
             "/pdf/edit",
-            "/pdf/rebuild",
-            "/pdf/from-json",
+            "/pdf-to-json",
+            "/json-to-pdf",
         ],
     }

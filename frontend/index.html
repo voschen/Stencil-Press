@@ -474,23 +474,23 @@
                 requiresInputPdf: true, requiresBrief: true,
             },
             rebuild: {
-                label: 'Rebuild', method: 'POST', path: '/pdf/rebuild',
-                description: 'Rebuild an existing PDF through the layout engine',
+                label: 'PDF to JSON', method: 'POST', path: '/pdf-to-json',
+                description: 'Extract a PDF blueprint and preview its rebuilt PDF',
                 icon: 'M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99',
                 accent: 'emerald',
                 fields: ['inputPdf'],
-                buttonLabel: 'Render PDF',
-                successMessage: 'Document rendered',
+                buttonLabel: 'Convert to JSON',
+                successMessage: 'PDF converted to JSON',
                 requiresInputPdf: true, requiresBrief: false,
             },
             json: {
-                label: 'JSON', method: 'POST', path: '/pdf/from-json',
-                description: 'Render native blueprint, Docling, or block-tree JSON',
+                label: 'JSON to PDF', method: 'POST', path: '/json-to-pdf',
+                description: 'Render native blueprint, Docling, or block-tree JSON into a PDF',
                 icon: 'M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5',
                 accent: 'fuchsia',
                 fields: ['documentJson'],
-                buttonLabel: 'Render JSON',
-                successMessage: 'JSON render complete',
+                buttonLabel: 'Convert to PDF',
+                successMessage: 'JSON converted to PDF',
                 requiresInputPdf: false, requiresBrief: false,
             },
         };
@@ -1087,6 +1087,7 @@
             const [advancedOpen, setAdvancedOpen] = useState(false);
 
             const [outputPdfBlob, setOutputPdfBlob] = useState(null);
+            const [outputJson, setOutputJson] = useState(null);
             const [taskStatus, setTaskStatus] = useState(null);
             const [progress, setProgress] = useState(0);
             const [isGenerating, setIsGenerating] = useState(false);
@@ -1211,7 +1212,7 @@
             }, [taskStatus, leftPage, leftScale, handleLeftPageChange, handleLeftScaleChange, focusMode, showShortcuts, toggleFocusMode, exitFocusMode, focusedViewer]);
 
             useEffect(() => {
-                setOutputPdfBlob(null); setTaskStatus(null); setProgress(0); setError(null);
+                setOutputPdfBlob(null); setOutputJson(null); setTaskStatus(null); setProgress(0); setError(null);
                 setLeftPage(1); setRightPage(1); setLeftTotal(0); setRightTotal(0);
                 setLeftScale(1.2); setRightScale(1.2);
                 setFocusedViewer(null);
@@ -1274,7 +1275,7 @@
                 const validationError = getValidationError();
                 if (validationError) { pushToast({ type: 'error', title: 'Validation failed', desc: validationError }); return; }
 
-                setIsGenerating(true); setError(null); setOutputPdfBlob(null);
+                setIsGenerating(true); setError(null); setOutputPdfBlob(null); setOutputJson(null);
                 setTaskStatus('queued'); setProgress(5);
 
                 const rampInterval = setInterval(() => {
@@ -1299,9 +1300,19 @@
                     setTaskStatus('rendering');
                     setProgress(95);
 
-                    const blob = await res.blob();
+                    if (endpointKey === 'rebuild') {
+                        const result = await res.json();
+                        if (!result.document_json || !result.rebuilt_pdf_base64) {
+                            throw new Error('PDF to JSON response is missing conversion data');
+                        }
+                        const binary = atob(result.rebuilt_pdf_base64);
+                        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+                        setOutputPdfBlob(new Blob([bytes], { type: 'application/pdf' }));
+                        setOutputJson(JSON.stringify(result.document_json, null, 2));
+                    } else {
+                        setOutputPdfBlob(await res.blob());
+                    }
                     clearInterval(rampInterval);
-                    setOutputPdfBlob(blob);
                     setProgress(100);
                     setTaskStatus('completed');
                     setIsGenerating(false);
@@ -1317,16 +1328,22 @@
             };
 
             const handleReset = () => {
-                setOutputPdfBlob(null); setTaskStatus(null); setProgress(0); setError(null);
+                setOutputPdfBlob(null); setOutputJson(null); setTaskStatus(null); setProgress(0); setError(null);
                 setLeftPage(1); setRightPage(1); setLeftTotal(0); setRightTotal(0);
                 setFocusMode(false); setFocusedViewer(null);
             };
 
             const handleDownload = () => {
-                if (!outputPdfBlob) return;
-                const url = URL.createObjectURL(outputPdfBlob);
+                const isJsonDownload = endpointKey === 'rebuild' && outputJson;
+                if (!isJsonDownload && !outputPdfBlob) return;
+                const blob = isJsonDownload
+                    ? new Blob([outputJson], { type: 'application/json' })
+                    : outputPdfBlob;
+                const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url; a.download = 'stencil_press_output.pdf'; a.click();
+                a.href = url;
+                a.download = isJsonDownload ? 'stencil_press_blueprint.json' : 'stencil_press_output.pdf';
+                a.click();
                 URL.revokeObjectURL(url);
                 pushToast({ type: 'success', title: 'Download started' });
             };
@@ -1576,7 +1593,7 @@
                                                     {endpointKey === 'prompt' && <>Pick a generation mode, describe the document, and the backend drafts a structured layout for the PDF renderer.</>}
                                                     {endpointKey === 'template' && <>Upload a template PDF and describe the finished document you want.</>}
                                                     {endpointKey === 'edit' && <>Upload a PDF and describe the edits. The backend revises the document in its existing layout.</>}
-                                                    {endpointKey === 'rebuild' && <>Your PDF is encoded locally before being sent through the rebuild pipeline.</>}
+                                                    {endpointKey === 'rebuild' && <>Your PDF is converted into native blueprint JSON. Download the JSON and compare the original with its rebuilt PDF.</>}
                                                     {endpointKey === 'json' && <>Paste native PDF-blueprint JSON, Docling JSON, or block-tree JSON to render directly.</>}
                                                 </p>
                                                 <div className="mt-3 pt-3 border-t border-white/[0.04] flex items-center gap-2 text-[10px] text-slate-500">

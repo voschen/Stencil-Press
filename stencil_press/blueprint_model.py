@@ -1538,7 +1538,11 @@ def apply_edit_commands(doc: DocumentBlueprint, commands: List[Dict[str, Any]]) 
                                                              
 
 
-def rebuild_pdf_from_base64(b64_pdf: str, output_pdf: str, page_limit: int = 10):
+def rebuild_pdf_from_base64(
+    b64_pdf: str,
+    output_pdf: str,
+    page_limit: int = 10,
+) -> list[dict[str, Any]]:
     """
     Full round‑trip test from a base64 PDF:
     1. Decode base64 → temp file
@@ -1575,6 +1579,7 @@ def rebuild_pdf_from_base64(b64_pdf: str, output_pdf: str, page_limit: int = 10)
         trace_log(f"Rendering to {output_pdf} ...")
         render_pdf_blueprint(json.dumps(final_raw_pages), output_pdf)
         trace_log(f"rebuilt PDF written to {output_pdf}")
+        return final_raw_pages
 
     finally:
                             
